@@ -1,0 +1,26 @@
+name: Extract GArts website files
+on:
+  push:
+    paths:
+      - ".github/workflows/extract-garts.yml"
+permissions:
+  contents: write
+jobs:
+  extract-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract website project
+        run: |
+          mkdir -p /tmp/garts-website
+          unzip -o GArts-Production-Ready-Website.zip -d /tmp/garts-website
+          cp -R /tmp/garts-website/. .
+          rm -rf /tmp/garts-website
+      - name: Commit extracted project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html styles.css script.js favicon.svg README.md images/
+          git commit -m "Add extracted GArts website project"
+          git push
